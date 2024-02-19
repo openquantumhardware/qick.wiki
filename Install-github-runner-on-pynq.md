@@ -138,3 +138,43 @@ sudo systemctl enable actions-runner.service
 sudo systemctl start actions-runner.service
 ```
 
+And this should complete the installation. 
+
+## 4 Example action for QICK
+
+Note that the cleanup pytest cache is required due to the permissions issue when running on pynq. 
+
+```
+name: Test ZCU111
+
+on:
+  workflow_dispatch:
+  pull_request:
+  
+permissions:
+  contents: write
+
+jobs:
+  build:
+
+    runs-on: [zcu111]
+
+    steps:
+    - uses: actions/checkout@v3
+    - name: Install package
+      run: |
+        sudo -A -E -H python -m pip install --upgrade pip
+        sudo -A -E -H python -m pip install -e .
+    - name: Test notebooks
+      run: |
+        sudo -A -E python -m pytest --nbmake --overwrite ./qick_demos/00_Send_receive_pulse.ipynb
+
+    - name: Cleanup pytest cache
+      if: always()
+      run: |
+        sudo -A rm -d -r -f ./.pytest_cache
+        sudo -A rm -d -r -f ./qick_lib/qick.egg-info
+        sudo -A rm -d -r -f ./qick_lib/qick/__pycache__
+        sudo -A rm -d -r -f ./qick_lib/qick/drivers/__pycache__
+
+```
