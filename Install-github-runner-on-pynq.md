@@ -178,3 +178,34 @@ jobs:
         sudo -A rm -d -r -f ./qick_lib/qick/drivers/__pycache__
 
 ```
+
+## possible tweaks
+
+Note that using the PYNQ venv is convenient, but it means that the QICK version installed by the action overwrites whatever you previously had installed (which maybe does not happen with the original procedure?). But that's fine, assuming that this board is dedicated for use as a runner (which would be wise anyway).
+
+
+### easier way to install nbmake
+
+the trick is that you need to be in the PYNQ venv, /etc/profile is an easy way to get the correct environment:
+
+```
+sudo -s
+source /etc/profile
+pip3 install nbmake
+```
+
+### easier sudoers
+
+`sudo visudo -f /etc/sudoers.d/runner`, then put this in the new file (this is overbroad, it should be fine to do specific commands as above):
+```
+xilinx ALL=(ALL) NOPASSWD: ALL
+```
+
+### easier runner environment
+
+before running svc.sh, edit `bin/actions.runner.service.template` and change the ExecStart line to the following:
+```
+ExecStart=/bin/bash -c 'source /etc/profile && {{RunnerRoot}}/runsvc.sh'
+```
+
+By the way - I found that the service name ended up being `actions.runner.openquantumhardware-qick.pynq111-2.service` which is unwieldy, but it looks like you can change this in the `SVC_NAME` variable in the first lines of `svc.sh` (before running that).
