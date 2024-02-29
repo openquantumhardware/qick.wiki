@@ -67,19 +67,9 @@ and adding the line
 
 Installing nbmake
 ----------------
-For some reason, the easiest way to install nbmake is to use the qick installation notebook
-Then, we can install the pytest extension nbmake, and run the notebooks using pytest
 
-`cd /home/xilinx/jupyternotebooks`
-`git clone https://github.com/openquantumhardware/qick.git`
+`sudo -s source /etc/profile && pip3 install nbmake`
 
-Then, using your browser, navigate to the ip address of the board, go to qick/qick_demos/000_Install_qick_package.ipynb
-
-In cell 2, under `!pip3 install -e ../`, add the line
-
-`!pip3 install nbmake`
-
-and run the cell. 
 
 Now the github actions should run as prescribed by our test_zcu111.md example (printed at the bottom of this file). However, this requires that we have an ssh terminal window open.  Therefore, we setup the runner as a service in the next section.
 
