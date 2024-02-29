@@ -29,31 +29,15 @@ Your runner should also show up under Actions > Runners > Self-Hosted Runners as
 sudo permissions
 ------------------
 
-For some reason, actions running on our pynq-runner don't have admin rights to run commands.  To change this, we give password-less sudo to the default user xilinx. We do this by first accessing the /etc/sudoers.tmp file through 
+For some reason, actions running on our pynq-runner don't have admin rights to run commands.  To change this, we give password-less sudo to the default user xilinx. We do this by making an alternate sudoer file:
 
-`sudo visudo`
+`sudo visudo -f /etc/sudoers.d/runner`
 
-And in this line, we add the following two lines:
+And in this line, we add the followinglines:
 
-`xilinx ALL= NOPASSWD: /usr/local/share/pynq_venv_bin/python`<br>
-`xilinx ALL= NOPASSWD: /user/bin/rm`<br>
+`xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq_venv_bin/python, /user/bin/git`<br>
 
 Followed by a save an exit. 
-
-Additionally, (or alternatively?) when the runner is operating as a service, we have further issues with asking for sudo permission.  This is solved by making a SUDO_ASKPASS environment variable, which points to a file that returns the password when asked via a `sudo -A` command. 
-
-This is accomplished by making a file 
-
-`~/.supwd.sh`
-
-with contents
-
-`#!/bin/bash`<br>
-`echo 'xilinx'`
-
-and, to `~/.bash_profile` the following lines:
-
-`export SUDO_ASKPASS=${HOME}/.supwd.sh`
 
 Change Default Python env
 ---------------
