@@ -1,20 +1,25 @@
 To auto test QICK or other software on an actual RFSoC board running a pynq linux kernel, we have installed the github runner software on a ZCU111.  This page outlines the steps taken to install and configure your own runner on a RFSoC board or pynq. 
 
+Note that the QICK version installed by the action overwrites whatever you previously had installed. But that's fine, assuming that this board is dedicated for use as a runner (which would be wise anyway).
+
 ## 1. Install github runner
 
-To install the github runner, from the home page of the repository, navigate from the Actions tab to Runners (left menu) > New Runner (button) > New Self-hosted Runner (Button).  Here you'll find directions for installing the runner which depend on the operating system and architectures.  For RFSoC and pynq, choose Linux and Arm64.  This will then give the following instructions which should be executed from an ssh session on the board. 
+To install the github runner, from the home page of the repository, navigate from the Actions tab to Runners (left menu) > New Runner (button) > New Self-hosted Runner (Button).  Here you'll find directions for installing the runner which depend on the operating system and architectures.  For RFSoC and pynq, choose Linux and Arm64.  This will then give instructions which should be executed from an ssh session on the board, an example is below (you should generally use the commands github gives you, which may be more up to date):
 
-Download
---------
+### Download
 
-`mkdir actions-runner && cd actions-runner`<br>
-`curl -o actions-runner-linux-arm64-2.311.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.311.0/actions-runner-linux-arm64-2.311.0.tar.gz`<br>
-`tar xzf ./actions-runner-linux-arm64-2.311.0.tar.gz`<br>
+```
+mkdir actions-runner && cd actions-runner
+curl -o actions-runner-linux-arm64-2.311.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.311.0/actions-runner-linux-arm64-2.311.0.tar.gz
+tar xzf ./actions-runner-linux-arm64-2.311.0.tar.gz
+```
 
-Configuration
--------------
-`cd actions-runner`<br>
-`./config.cmd --url https://github.com/openquantumhardware/qick --token {token}`<br>
+### Configuration
+
+```
+cd actions-runner
+./config.cmd --url https://github.com/openquantumhardware/qick --token {token}
+```
 
 While this configuration script runs, you can assign a custom tag to this machine which can be used on the github actions script to indicate that certain actions will be run on machines with this tag (which ever is available first). For the ZCU111, we used the tag `zcu111`.  
 
@@ -26,97 +31,57 @@ Your runner should also show up under Actions > Runners > Self-Hosted Runners as
 
 ## 2. Modifying permissions and installations
 
-sudo permissions
-------------------
+### sudo permissions
 
-For some reason, actions running on our pynq-runner don't have admin rights to run commands.  To change this, we give password-less sudo to the default user xilinx. We do this by making an alternate sudoer file:
+Actions running on our pynq-runner don't have admin rights to run commands.  To change this, we give password-less sudo to the default user xilinx. We do this by making an alternate sudoer file:
 
 `sudo visudo -f /etc/sudoers.d/runner`
 
-And in this line, we add the followinglines:
+And in this file, we add the following line:
 
-`xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq_venv_bin/python, /user/bin/git`<br>
+```xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq_venv/bin/python, /usr/bin/git```
 
-Followed by a save an exit. 
+Followed by a save and exit. 
 
-Change Default Python env
----------------
-For more straightforward scripting, we change the default python environment to pynq python environment via:
-
-`sudo nano /etc/profile.d/python.d`
-
-and adding the line
-
-`PATH=/usr/local/share/pynq_venv/bin/python3:$PATH
-
-Installing nbmake
-----------------
+### Installing nbmake
 
 `sudo -s source /etc/profile && pip3 install nbmake`
-
 
 Now the github actions should run as prescribed by our test_zcu111.md example (printed at the bottom of this file). However, this requires that we have an ssh terminal window open.  Therefore, we setup the runner as a service in the next section.
 
 ## 3. Setting up the runner as a service and daemon
 
-pynq-runner service
---------------
+### runner service
 
-Stop the self hosted runner if it's running. Then, from the actions-runner folder, run
+Stop the runner script (`run.sh`) if it's running.
 
-`sudo ./svc.sh install`
-
-The runner as a service uses different environment variables than the standard terminal session, therefore we need to modify the `actions-runner/.env` file to contain the following lines:
-
+Then, in the actions-runner folder, edit `bin/actions.runner.service.template` and change the ExecStart line to the following:
 ```
-SUDO_ASKPASS=/home/xilinx/.supwd.sh
-BOARD=ZCU111
-XILINX_XTR=/usr
-```
-Note that the BOARD variable will depend on the actual board for the pynq-runner. 
-
-pynq-runner daemon
------------------
-
-To execute the pynq-runner as a daemon, automatically starting on boot. we make an modify the service file by 
-```
-sudo touch /etc/systemd/system/actions-runner.service
-sudo nano /etch/systemd/system/actions-runner.service
-```
-and enter the following text
-
-```
-[Unit]
-
-Description=Github Runner
-After=network.target
-
-[Service]
-
-ExecStart=/home/xilinx/actions-runner/runsvc.sh
-User=xilinx
-WorkingDirectory=/home/xilinx/actions-runner
-KillMode=process
-KillSignal=SIGTERM
-TimeoutStopSec=5min
-
-[Install]
-WantedBy=multi-user.target
+ExecStart=/bin/bash -c 'source /etc/profile && {{RunnerRoot}}/runsvc.sh'
 ```
 
-Finally to start the pynq-runner, we execute reload, enable, and start commands:
+Now run the following:
 
 ```
-sudo systemctl daemon-reload
-sudo systemctl enable actions-runner.service
-sudo systemctl start actions-runner.service
+sudo ./svc.sh install
 ```
 
-And this should complete the installation. 
+This will install a "service" with a name like `actions.runner.openquantumhardware-qick.pynq111-2.service` (with the repo and runner names, so it will vary). (If you want a simpler name, you could change this in the `SVC_NAME` variable in the first lines of `svc.sh`).
+
+To enable the runner (so it starts automatically after boot) and start it (so it runs now), execute the following:
+
+```
+sudo systemctl enable <service name>
+sudo systemctl start <service name>
+```
+
+And this should complete the installation. The runner service should show up in the list printed by `systemctl` and you should be able to get a log with `systemctl status <service name>` or `journalctl -u <service name>`.
 
 ## 4. Example action for QICK
 
-Note that the cleanup pytest cache is required due to the permissions issue when running on pynq. 
+[test](/openquantumhardware/qick/blob/main/.github/workflows/test_zcu111.yml)
+
+Note that the cleanup step is required because installing the library and running the tests will create files owned by root, which interfere with the checkout.
 
 ```
 name: Test ZCU111
@@ -129,40 +94,19 @@ permissions:
   contents: write
 
 jobs:
-  build:
-
+  run_test:
     runs-on: [zcu111]
-
     steps:
-    - uses: actions/checkout@v3
+    - name: Clean repo
+      continue-on-error: true
+      run: |
+        sudo git clean -ffdx
+        sudo git reset --hard HEAD
+    - uses: actions/checkout@v4
     - name: Install package
       run: |
-        sudo -A -E -H python -m pip install --upgrade pip
-        sudo -A -E -H python -m pip install -e .
+        sudo -E -H python -m pip install -e .
     - name: Test notebooks
       run: |
-        sudo -A -E python -m pytest --nbmake --overwrite ./qick_demos/00_Send_receive_pulse.ipynb
-
-    - name: Cleanup pytest cache
-      if: always()
-      run: |
-        sudo -A rm -d -r -f ./.pytest_cache
-        sudo -A rm -d -r -f ./qick_lib/qick.egg-info
-        sudo -A rm -d -r -f ./qick_lib/qick/__pycache__
-        sudo -A rm -d -r -f ./qick_lib/qick/drivers/__pycache__
-
+        sudo -E python -m pytest --nbmake --overwrite ./qick_demos/00_Send_receive_pulse.ipynb
 ```
-
-## possible tweaks
-
-Note that using the PYNQ venv is convenient, but it means that the QICK version installed by the action overwrites whatever you previously had installed (which maybe does not happen with the original procedure?). But that's fine, assuming that this board is dedicated for use as a runner (which would be wise anyway).
-
-
-### easier runner environment
-
-before running svc.sh, edit `bin/actions.runner.service.template` and change the ExecStart line to the following (or you can run svc.sh then edit the installed service file):
-```
-ExecStart=/bin/bash -c 'source /etc/profile && {{RunnerRoot}}/runsvc.sh'
-```
-
-By the way - I found that the service name ended up being `actions.runner.openquantumhardware-qick.pynq111-2.service` which is unwieldy, but it looks like you could change this in the `SVC_NAME` variable in the first lines of `svc.sh` (before running that).
