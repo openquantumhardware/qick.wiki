@@ -57,7 +57,7 @@ Installing nbmake
 
 Now the github actions should run as prescribed by our test_zcu111.md example (printed at the bottom of this file). However, this requires that we have an ssh terminal window open.  Therefore, we setup the runner as a service in the next section.
 
-## 3 Setting up the runner as a service and daemon
+## 3. Setting up the runner as a service and daemon
 
 pynq-runner service
 --------------
@@ -114,7 +114,7 @@ sudo systemctl start actions-runner.service
 
 And this should complete the installation. 
 
-## 4 Example action for QICK
+## 4. Example action for QICK
 
 Note that the cleanup pytest cache is required due to the permissions issue when running on pynq. 
 
@@ -157,22 +157,6 @@ jobs:
 
 Note that using the PYNQ venv is convenient, but it means that the QICK version installed by the action overwrites whatever you previously had installed (which maybe does not happen with the original procedure?). But that's fine, assuming that this board is dedicated for use as a runner (which would be wise anyway).
 
-### easier way to install nbmake
-
-the trick is that you need to be in the PYNQ venv, /etc/profile is an easy way to get the correct environment:
-
-```
-sudo -s source /etc/profile && pip3 install nbmake
-```
-
-### easier sudoers
-
-`sudo visudo -f /etc/sudoers.d/runner`, then put this in the new file:
-```
-xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq-venv/bin/python, /usr/bin/git
-```
-
-This seems to remove the need for the askpass trick. (using visudo is probably not important)
 
 ### easier runner environment
 
