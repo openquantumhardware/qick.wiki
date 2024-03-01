@@ -45,7 +45,11 @@ Followed by a save and exit.
 
 ### Installing nbmake
 
-`sudo -s source /etc/profile && pip3 install nbmake`
+```
+sudo -s
+source /etc/profile
+pip3 install nbmake
+```
 
 Now the github actions should run as prescribed by our test_zcu111.md example (printed at the bottom of this file). However, this requires that we have an ssh terminal window open.  Therefore, we setup the runner as a service in the next section.
 
