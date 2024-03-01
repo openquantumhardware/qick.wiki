@@ -72,10 +72,9 @@ sudo ./svc.sh install
 
 This will install a "service" with a name like `actions.runner.openquantumhardware-qick.pynq111-2.service` (with the repo and runner names, so it will vary). (If you want a simpler name, you could change this in the `SVC_NAME` variable in the first lines of `svc.sh`).
 
-To enable the runner (so it starts automatically after boot) and start it (so it runs now), execute the following:
+This will enable the runner (so it starts automatically after boot). If you want to start it (so it runs now), execute the following:
 
 ```
-sudo systemctl enable <service name>
 sudo systemctl start <service name>
 ```
 
