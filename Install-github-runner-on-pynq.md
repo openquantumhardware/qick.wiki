@@ -51,6 +51,8 @@ source /etc/profile
 pip3 install nbmake
 ```
 
+On PYNQ 2.7 it seems necessary to specify an older version, `pip3 install nbmake==1.3.0`.
+
 Now the github actions should run as prescribed by our test_zcu111.md example (printed at the bottom of this file). However, this requires that we have an ssh terminal window open.  Therefore, we setup the runner as a service in the next section.
 
 ## 3. Setting up the runner as a service and daemon
