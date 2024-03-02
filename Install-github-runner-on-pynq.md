@@ -39,7 +39,7 @@ Actions running on our pynq-runner don't have admin rights to run commands.  To 
 
 And in this file, we add the following line:
 
-```xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq_venv/bin/python, /usr/bin/git```
+```xilinx ALL=(ALL) NOPASSWD:SETENV: /usr/local/share/pynq-venv/bin/python, /usr/bin/git```
 
 Followed by a save and exit. 
 
