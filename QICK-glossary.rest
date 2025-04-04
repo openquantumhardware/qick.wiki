@@ -1,4 +1,6 @@
-## QICK jargon
+QICK jargon
+===========
+
 These terms have specific meanings in QICK. We will try to be consistent about this usage.
 
 (We should link to more in-depth documents as available.)
@@ -27,8 +29,11 @@ These terms have specific meanings in QICK. We will try to be consistent about t
 * reference time:
 * execution time:
 
-## Other important vocabulary
+Other important vocabulary
+==========================
+
 These are terms that don't have definitions specific to QICK, they are in common use, but they're used a lot in QICK and may be unfamiliar:
+
 * decimation:
 * downconversion, upconversion:
 * interpolation:
