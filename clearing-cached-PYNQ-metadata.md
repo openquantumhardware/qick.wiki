@@ -2,7 +2,7 @@ Sometimes when you switch firmwares (you had one bitstream loaded, then you load
 
 It's not obvious when exactly this happens - it seems to be more common when the old and new firmwares had the same file path or file name?
 
-This only happens under v3.0 of the PYNQ library.
+This only happens under v3.0 of the PYNQ library, and is probably this problem: https://github.com/Xilinx/PYNQ/issues/1409
 
 To manually clear the cache:
 
