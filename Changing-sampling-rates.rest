@@ -1,0 +1,7 @@
+
+
+>>> print(soccfg)
+...
+Groups of related clocks: [tProc timing clock, DAC tile 0, DAC tile 1], [ADC tile 0, ADC tile 2]
+...
+
