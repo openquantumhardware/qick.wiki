@@ -8,7 +8,7 @@ These instructions work with newer versions of Vivado that have xsdb and not xsc
 Paste the following into a text file `reset_zynq.tcl` (or you can run the commands by hand in the `xsdb` shell, similar to how `xsct` is used below):
 ```
 connect
-targets -set -filter {name == "PS TAP"}
+targets -filter {name == "PS TAP"} -set
 rst -por
 disconnect
 ```
